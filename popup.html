@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SessionKeeper Pro</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="assets/icon32.png" alt="" width="28" height="28">
+        <div>
+          <h1>SessionKeeper Pro</h1>
+          <p>Background session checks</p>
+        </div>
+      </div>
+      <button id="openOptions" class="icon-btn" aria-label="Open settings" title="Open settings">⚙</button>
+    </header>
+
+    <nav class="mode-tabs" aria-label="Add target mode">
+      <button id="currentModeBtn" class="mode-tab active" type="button">Current tab</button>
+      <button id="customModeBtn" class="mode-tab" type="button">Custom URL</button>
+    </nav>
+
+    <section id="unsupported" class="notice hidden">
+      This tab cannot be monitored, but you can still use <strong>Custom URL</strong>.
+    </section>
+
+    <section id="mainPanel" class="panel hidden">
+      <div class="site-row">
+        <div class="site-copy">
+          <span class="eyebrow">Current site</span>
+          <strong id="siteHost">—</strong>
+          <span id="siteUrl" class="muted clamp">—</span>
+        </div>
+        <span id="statusPill" class="pill off">Inactive</span>
+      </div>
+
+      <div id="inactiveControls">
+        <label class="field">
+          <span>Target</span>
+          <select id="scopeSelect">
+            <option value="page">Current page</option>
+            <option value="root">Site root</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Interval</span>
+          <select id="intervalSelect">
+            <option value="1">Every 1 minute</option>
+            <option value="5">Every 5 minutes</option>
+            <option value="10">Every 10 minutes</option>
+            <option value="15">Every 15 minutes</option>
+            <option value="30">Every 30 minutes</option>
+            <option value="60">Every 60 minutes</option>
+          </select>
+        </label>
+
+        <button id="activateBtn" class="btn primary">Keep this session active</button>
+      </div>
+
+      <div id="activeControls" class="hidden">
+        <div class="stats">
+          <div><span>Target</span><strong id="activeTarget">—</strong></div>
+          <div><span>Interval</span><strong id="activeInterval">—</strong></div>
+          <div><span>Last check</span><strong id="lastCheck">Not yet</strong></div>
+          <div><span>HTTP result</span><strong id="lastResult">Waiting</strong></div>
+        </div>
+        <div class="button-row">
+          <button id="pingNowBtn" class="btn secondary">Check now</button>
+          <button id="deactivateBtn" class="btn danger">Stop</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="customPanel" class="panel hidden">
+      <div class="site-row">
+        <div class="site-copy">
+          <span class="eyebrow">Manual target</span>
+          <strong>Add any HTTP/HTTPS URL</strong>
+          <span class="muted">You do not need to open the target in a tab first.</span>
+        </div>
+        <span id="customStatusPill" class="pill off">New</span>
+      </div>
+
+      <label class="field">
+        <span>Custom URL</span>
+        <input id="customUrlInput" class="text-input" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://example.com/account">
+        <small class="field-help">You can also enter example.com/account — HTTPS will be assumed.</small>
+      </label>
+
+      <label class="field">
+        <span>Target</span>
+        <select id="customScopeSelect">
+          <option value="page">Exact URL</option>
+          <option value="root">Site root</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Interval</span>
+        <select id="customIntervalSelect">
+          <option value="1">Every 1 minute</option>
+          <option value="5">Every 5 minutes</option>
+          <option value="10">Every 10 minutes</option>
+          <option value="15">Every 15 minutes</option>
+          <option value="30">Every 30 minutes</option>
+          <option value="60">Every 60 minutes</option>
+        </select>
+      </label>
+
+      <button id="addCustomBtn" class="btn primary">Add custom URL</button>
+    </section>
+
+    <section class="footer-card">
+      <div><span id="activeCount">0</span> active site(s)</div>
+      <button id="manageBtn" class="link-btn">Manage all</button>
+    </section>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

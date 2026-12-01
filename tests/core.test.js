@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizeHttpUrl, normalizeUserUrl, toSiteRoot} from '../lib/url.js';
+import {sitePattern} from '../lib/permissions.js';
+import {validateBackup} from '../lib/backup.js';
+import {mutateRules, getRules, appendLog, getLogs} from '../lib/storage.js';
+const backup = () => ({format:'sessionkeeper-pro-backup',version:1,rules:[{id:'abc',url:'https://example.com/path?q=1',scope:'page',interval:5,enabled:true}],settings:{requestMethod:'GET'}});
+test('URL normalization preserves exact query and removes fragments',()=>{assert.equal(normalizeHttpUrl('https://example.com/a?q=1#x'),'https://example.com/a?q=1');assert.equal(normalizeUserUrl('example.com/a'),'https://example.com/a');assert.equal(toSiteRoot('https://example.com:8080/a'),'https://example.com:8080/');});
+test('reject non-web and embedded credentials',()=>{for(const url of ['javascript:alert(1)','file:///tmp/a','https://user:pass@example.com']) assert.equal(normalizeHttpUrl(url),null);});
+test('site-specific permission pattern',()=>{assert.equal(sitePattern('https://example.com:8080/a'),'https://example.com/*');assert.throws(()=>sitePattern('file:///tmp/a'));});
+test('v1 backup imports with defaults and preserves target',()=>{const result=validateBackup(backup());assert.equal(result.rules[0].url,'https://example.com/path?q=1');assert.equal(result.settings.defaultInterval,15);});
+test('invalid backups rejected',()=>{for(const mutate of [b=>b.rules[0].url='file:///tmp/a',b=>b.rules[0].interval=0,b=>b.rules.push({...b.rules[0]}),b=>b.settings.requestMethod='POST',b=>b.settings=null,b=>b.version=9,b=>b.rules[0].enabled='true']) {const b=backup();mutate(b);assert.throws(()=>validateBackup(b));}});
+test('concurrent rule and log writes retain both updates',async()=>{const store={};globalThis.chrome={storage:{local:{get:async defaults=>structuredClone({...defaults,...store}),set:async values=>{await new Promise(r=>setTimeout(r,5));Object.assign(store,structuredClone(values));}}}};const queues=new Map();Object.defineProperty(globalThis.navigator,'locks',{configurable:true,value:{request(name,fn){const p=(queues.get(name)||Promise.resolve()).then(fn);queues.set(name,p.catch(()=>{}));return p;}}});await Promise.all([mutateRules(r=>[...r,{id:'a'}]),mutateRules(r=>[...r,{id:'b'}])]);assert.deepEqual((await getRules()).map(r=>r.id),['a','b']);await Promise.all([appendLog({id:'a'},50),appendLog({id:'b'},50)]);assert.equal((await getLogs()).length,2);});
